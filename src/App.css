@@ -1,0 +1,176 @@
+:root {
+  --bg: #0d0d0d;
+  --surface: #151413;
+  --rose: #d7a29a;
+  --rose-light: #e8c4bd;
+  --text: #f5f0eb;
+  --muted: #a89f97;
+  --serif: 'Playfair Display', Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  direction: rtl;
+}
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.header {
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 1px solid rgba(215, 162, 154, 0.2);
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.brand span { color: var(--rose); font-weight: 400; }
+
+.tagline { color: var(--muted); font-size: 0.85rem; flex: 1; }
+
+.cart-btn {
+  background: transparent;
+  border: 1px solid var(--rose);
+  color: var(--rose-light);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.cart-btn:hover { background: var(--rose); color: #171111; }
+
+.hero {
+  text-align: center;
+  padding: 4rem 1.5rem 3rem;
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+}
+.hero em { color: var(--rose); font-style: normal; }
+.hero p { color: var(--muted); max-width: 420px; margin: 0 auto; }
+
+.products { padding: 0 1.5rem 4rem; max-width: 1100px; margin: 0 auto; }
+.products h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  font-size: 1.6rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.card .info { padding: 1.1rem; }
+.card h3 { font-family: var(--serif); font-weight: 500; margin-bottom: 0.35rem; }
+.card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+.price-row { display: flex; justify-content: space-between; align-items: center; }
+.price { font-weight: 600; color: var(--rose-light); }
+.card button {
+  background: var(--rose);
+  color: #171111;
+  border: none;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  border-radius: 4px;
+}
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 1rem;
+}
+.modal {
+  background: var(--surface);
+  padding: 1.75rem;
+  border-radius: 12px;
+  width: 100%; max-width: 420px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal h2 { font-family: var(--serif); margin-bottom: 1rem; font-size: 1.3rem; }
+.cart-list { list-style: none; margin-bottom: 1rem; }
+.cart-list li { padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.95rem; }
+.total { font-weight: 600; margin-bottom: 1rem; color: var(--rose-light); }
+.modal form { display: flex; flex-direction: column; gap: 0.75rem; }
+.modal input, .modal textarea {
+  background: var(--bg);
+  border: 1px solid rgba(215,162,154,0.3);
+  color: var(--text);
+  padding: 0.65rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+.modal textarea { min-height: 70px; resize: vertical; }
+.cod-note { font-size: 0.85rem; color: var(--muted); }
+.modal button[type="submit"] {
+  background: var(--rose);
+  color: #171111;
+  border: none;
+  padding: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-top: 0.5rem;
+}
+.close {
+  margin-top: 1rem;
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  padding: 0.5rem;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.success {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  gap: 1rem;
+}
+.success h1 { font-family: var(--serif); color: var(--rose-light); }
+.success button {
+  margin-top: 1rem;
+  background: var(--rose);
+  color: #171111;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid rgba(215,162,154,0.15);
+}
