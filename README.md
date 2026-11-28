@@ -4,8 +4,9 @@
 
 ## المميزات
 - واجهة عربية RTL أنيقة مستوحاة من هوية Carisma House
-- سلة تسوق + نموذج طلب COD
-- قواعد Firestore جاهزة للطلبات والمنتجات
+- تسجيل الدخول وإنشاء الحساب عبر Firebase Authentication (Email/Password)
+- سلة تسوق + حفظ الطلبات في Cloud Firestore + عرض طلباتي
+- قواعد وفهارس Firestore مهيأة في المشروع (`carisma-house`)
 - Vite + React + TypeScript
 
 ## التشغيل المحلي
@@ -21,9 +22,12 @@ npm run preview
 ```
 
 ## Firebase
-1. أنشئ مشروع Firebase وأضف تطبيق ويب.
-2. انسخ إعدادات Firebase إلى `.env`.
-3. انشر قواعد Firestore: `firebase deploy --only firestore:rules`
+المشروع مربوط بمشروع Firebase `carisma-house` (ملفات `.firebaserc` و `firebase.json` و `firestore.rules` و `firestore.indexes.json`).
+1. انسخ `.env.example` إلى `.env` وضع قيم Web App الخاصة بك عند الحاجة.
+2. لنشر إعدادات المصادقة وقواعد وفهارس Firestore:
+   ```bash
+   npx -y firebase-tools@latest deploy --only auth,firestore --project carisma-house
+   ```
 
 ## الدفع
 حالياً: الدفع عند الاستلام (Cash on Delivery) فقط.

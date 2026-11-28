@@ -1,15 +1,221 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - uid: string (required, immutable, must equal request.auth.uid)
+//   - email: string (required, valid email, max 254 chars)
+//   - displayName: string (optional, 1..80 chars)
+//   - phone: string (optional, 6..25 chars)
+//   - address: string (optional, 5..300 chars)
+//   - role: string (required, 'customer' on self-create, immutable for non-admins)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required, recent timestamp)
+//
+// Collection: products
+// Document ID: {productId}
+// Fields:
+//   - nameAr: string (required, 1..120 chars)
+//   - description: string (required, 1..500 chars)
+//   - price: number (required, > 0 and <= 1000000)
+//   - image: string (required, valid http/https URL, max 500 chars)
+//   - inStock: bool (optional)
+//   - sortOrder: number (optional, >= 0 and <= 10000)
+//
+// Collection: orders
+// Document ID: {orderId} (auto-generated)
+// Fields:
+//   - uid: string (required, immutable, must equal request.auth.uid)
+//   - customerName: string (required, 2..100 chars)
+//   - phone: string (required, 6..25 chars)
+//   - address: string (required, 5..300 chars)
+//   - items: list (required, 1..50 cart items)
+//   - total: number (required, > 0 and <= 10000000)
+//   - paymentMethod: string (required, immutable, 'COD')
+//   - status: string (required, 'pending' on create; valid status transitions on admin update)
+//   - createdAt: timestamp (required, immutable)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /products/{productId} {
-      allow read: if true;
-      allow write: if false;
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
     }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'admin' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringValue(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        validStringValue(request.resource.data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields(['uid', 'email', 'displayName', 'phone', 'address', 'role', 'createdAt', 'updatedAt']) &&
+        validStringValue(data.uid, 1, 128) &&
+        isValidEmail(data.email) &&
+        isValidOptionalString('displayName', 1, 80) &&
+        isValidOptionalString('phone', 6, 25) &&
+        isValidOptionalString('address', 5, 300) &&
+        data.role in ['customer', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return hasRequiredFields(['nameAr', 'description', 'price', 'image']) &&
+        hasOnlyAllowedFields(['nameAr', 'description', 'price', 'image', 'inStock', 'sortOrder']) &&
+        validStringValue(data.nameAr, 1, 120) &&
+        validStringValue(data.description, 1, 500) &&
+        data.price is number && data.price > 0 && data.price <= 1000000 &&
+        isValidUrl(data.image) &&
+        (!('inStock' in data) || data.inStock is bool) &&
+        (!('sortOrder' in data) || (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000));
+    }
+
+    function isValidOrderItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'nameAr', 'price', 'qty']) &&
+        item.keys().hasOnly(['id', 'nameAr', 'price', 'qty']) &&
+        validStringValue(item.id, 1, 64) &&
+        validStringValue(item.nameAr, 1, 120) &&
+        item.price is number && item.price > 0 && item.price <= 1000000 &&
+        item.qty is int && item.qty >= 1 && item.qty <= 99;
+    }
+
+    function isValidOrder(data) {
+      return hasRequiredFields(['uid', 'customerName', 'phone', 'address', 'items', 'total', 'paymentMethod', 'status', 'createdAt']) &&
+        hasOnlyAllowedFields(['uid', 'customerName', 'phone', 'address', 'items', 'total', 'paymentMethod', 'status', 'createdAt']) &&
+        validStringValue(data.uid, 1, 128) &&
+        validStringValue(data.customerName, 2, 100) &&
+        validStringValue(data.phone, 6, 25) &&
+        validStringValue(data.address, 5, 300) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        isValidOrderItem(data.items[0]) &&
+        data.total is number && data.total > 0 && data.total <= 10000000 &&
+        data.paymentMethod == 'COD' &&
+        data.status in ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidOrderStatusTransition() {
+      let prev = resource.data.status;
+      let next = request.resource.data.status;
+      return prev == next ||
+        (prev == 'pending' && next in ['confirmed', 'cancelled']) ||
+        (prev == 'confirmed' && next in ['shipped', 'cancelled']) ||
+        (prev == 'shipped' && next == 'delivered');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() &&
+        isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data) &&
+        request.resource.data.role == 'customer' &&
+        isRecent(request.resource.data.createdAt) &&
+        isRecent(request.resource.data.updatedAt);
+      allow update: if isAuthenticated() &&
+        isValidUser(request.resource.data) &&
+        ((isOwner(userId) && areImmutableFieldsUnchanged(['uid', 'role', 'createdAt'])) || isAdmin()) &&
+        isRecent(request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     match /orders/{orderId} {
-      allow create: if request.resource.data.keys().hasAll(['customerName', 'phone', 'address', 'items', 'total', 'paymentMethod', 'status', 'createdAt'])
-                   && request.resource.data.paymentMethod == 'COD'
-                   && request.resource.data.status == 'pending';
-      allow read, update, delete: if false;
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isValidOrder(request.resource.data) &&
+        request.resource.data.status == 'pending' &&
+        isRecent(request.resource.data.createdAt);
+      allow update: if isAdmin() &&
+        isValidOrder(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt', 'paymentMethod']) &&
+        isValidOrderStatusTransition();
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
