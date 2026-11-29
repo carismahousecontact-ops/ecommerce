@@ -1,0 +1,412 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated CARISMA HOUSE customer account profile",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user ID",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Customer display name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer verified email address",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "BagItem": {
+      "title": "Shopping Bag Item",
+      "description": "A fragrance bottle or decant saved in a customer's shopping bag",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128
+        },
+        "productId": {
+          "type": "string",
+          "description": "Catalog product and variant identifier",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Fragrance display name",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "variant": {
+          "type": "string",
+          "description": "Selected volume and packaging label (Decant vs Original)",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "volume_ml": {
+          "type": "number",
+          "description": "Selected volume in milliliters"
+        },
+        "is_decant": {
+          "type": "boolean",
+          "description": "Whether the selected variant is a decant or sealed original bottle"
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in Algerian Dinar (DZD)"
+        },
+        "qty": {
+          "type": "number",
+          "description": "Selected item quantity"
+        },
+        "image": {
+          "type": "string",
+          "description": "Product asset path",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of bag update"
+        }
+      },
+      "required": ["userId", "productId", "name", "variant", "volume_ml", "is_decant", "price", "qty", "image", "updatedAt"]
+    },
+    "Order": {
+      "title": "CustomerOrder",
+      "description": "Cash On Delivery (COD) fragrance order for Algeria 58 wilayas",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "description": "Human-readable order reference number",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128
+        },
+        "customer_name": {
+          "type": "string",
+          "description": "Recipient full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer verified email",
+          "maxLength": 160
+        },
+        "phone_number": {
+          "type": "string",
+          "description": "Algerian 10-digit mobile number starting with 05, 06, or 07",
+          "pattern": "^(05|06|07)[0-9]{8}$"
+        },
+        "wilaya_code": {
+          "type": "string",
+          "description": "Two-digit Algerian Wilaya code (01-58)",
+          "pattern": "^(0[1-9]|[1-4][0-9]|5[0-8])$"
+        },
+        "commune": {
+          "type": "string",
+          "description": "Destination commune",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "delivery_method": {
+          "type": "string",
+          "enum": ["HOME", "STOP_DESK"],
+          "description": "Home delivery or courier Stop Desk (Yalidine / ZR Express)"
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered perfume items and volumes"
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Human-readable summary of ordered fragrances",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "subtotal_dzd": {
+          "type": "number",
+          "description": "Items subtotal in DZD"
+        },
+        "shipping_cost_dzd": {
+          "type": "number",
+          "description": "Delivery fee in DZD"
+        },
+        "total_cod_dzd": {
+          "type": "number",
+          "description": "Total Cash On Delivery amount in DZD"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "RETURNED"],
+          "description": "Order fulfillment and retour status"
+        },
+        "created_at": {
+          "type": "number",
+          "description": "Client epoch timestamp in milliseconds"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order placement"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customer_name",
+        "customerEmail",
+        "phone_number",
+        "wilaya_code",
+        "commune",
+        "delivery_method",
+        "items",
+        "itemsSummary",
+        "subtotal_dzd",
+        "shipping_cost_dzd",
+        "total_cod_dzd",
+        "status",
+        "created_at",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Explicit administrator access record keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Administrator Firebase Auth UID",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Administrator verified email address",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of admin record creation"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Product": {
+      "title": "Perfume Product",
+      "description": "Fragrance catalog item supporting sealed original bottles and decants",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique product identifier",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Fragrance name",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "brand": {
+          "type": "string",
+          "description": "Fragrance house or brand",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description_ar": {
+          "type": "string",
+          "description": "Arabic marketing description",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "description_fr": {
+          "type": "string",
+          "description": "French marketing description",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["MEN", "WOMEN", "UNISEX"],
+          "description": "Target fragrance gender"
+        },
+        "season": {
+          "type": "string",
+          "enum": ["SUMMER", "WINTER", "ALL_YEAR"],
+          "description": "Recommended fragrance season"
+        },
+        "notes": {
+          "type": "object",
+          "description": "Top, heart, and base olfactory notes"
+        },
+        "variants": {
+          "type": "array",
+          "description": "Available bottle and decant variants with DZD prices and stock"
+        },
+        "image_url": {
+          "type": "string",
+          "description": "Catalog product image URL or path",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last catalog update"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "brand",
+        "description_ar",
+        "description_fr",
+        "gender",
+        "season",
+        "notes",
+        "variants",
+        "image_url",
+        "updatedAt"
+      ]
+    },
+    "ShippingRate": {
+      "title": "Wilaya Shipping Rate",
+      "description": "Algerian 58-wilaya delivery pricing for Home and Stop Desk",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Two-digit Wilaya code (01-58)",
+          "pattern": "^(0[1-9]|[1-4][0-9]|5[0-8])$"
+        },
+        "name_ar": {
+          "type": "string",
+          "description": "Wilaya name in Arabic",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "name_fr": {
+          "type": "string",
+          "description": "Wilaya name in French",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "home_delivery_dzd": {
+          "type": "number",
+          "description": "Home delivery fee in DZD"
+        },
+        "desk_delivery_dzd": {
+          "type": "number",
+          "description": "Courier Stop Desk fee in DZD"
+        },
+        "is_active": {
+          "type": "boolean",
+          "description": "Whether shipping to this wilaya is currently active"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last shipping rate update"
+        }
+      },
+      "required": [
+        "code",
+        "name_ar",
+        "name_fr",
+        "home_delivery_dzd",
+        "desk_delivery_dzd",
+        "is_active",
+        "updatedAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "Newsletter Subscriber",
+      "description": "Verified private-list newsletter subscription",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Subscriber Firebase Auth UID",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Subscriber email address",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of subscription"
+        }
+      },
+      "required": ["userId", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role marker documents keyed by Firebase Auth UID"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable perfume and decant catalog managed by admins"
+    },
+    "/shipping_rates/{docId}": {
+      "schema": { "$ref": "#/entities/ShippingRate" },
+      "description": "Publicly readable 58-wilaya delivery pricing managed by admins"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile documents keyed by Auth UID"
+    },
+    "/users/{userId}/bag/{itemId}": {
+      "schema": { "$ref": "#/entities/BagItem" },
+      "description": "Persistent shopping bag items belonging to a customer"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Cash On Delivery customer orders readable by owner or admin"
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Authenticated customer newsletter subscriptions keyed by UID"
+    }
+  }
+}
