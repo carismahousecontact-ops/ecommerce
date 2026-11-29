@@ -256,6 +256,7 @@ export default function App() {
   const [commune, setCommune] = useState<string>('الجزائر الوسطى');
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('HOME');
   const [codError, setCodError] = useState<string>('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const localBagRef = useRef<PersistedBagItem[]>([]);
   const heroCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1059,8 +1060,126 @@ export default function App() {
                 {totalQty}
               </span>
             </button>
+            <button
+              type="button"
+              className={`mobile-menu-toggle ${mobileMenuOpen ? 'is-active' : ''}`}
+              aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة الرئيسية'}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              <span className="hamburger-line" />
+              <span className="hamburger-line" />
+              <span className="hamburger-line" />
+            </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        <div
+          className={`mobile-nav-backdrop ${mobileMenuOpen ? 'is-open' : ''}`}
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <nav
+          className={`mobile-nav-panel ${mobileMenuOpen ? 'is-open' : ''}`}
+          aria-label="القائمة المتنقلة"
+        >
+          <div className="mobile-nav-header">
+            <span className="mobile-nav-title">أقسام المتجر</span>
+            <button
+              type="button"
+              className="mobile-nav-close"
+              aria-label="إغلاق القائمة"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="mobile-nav-links">
+            <a
+              href="#collection"
+              className="mobile-nav-item"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span className="mobile-nav-bullet">✦</span>
+              <span>العطور والتقسيمات (Decants)</span>
+            </a>
+            <a
+              href="#showcase"
+              className="mobile-nav-item"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span className="mobile-nav-bullet">✦</span>
+              <span>الاستعراض المقارن</span>
+            </a>
+            <a
+              href="#order"
+              className="mobile-nav-item"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span className="mobile-nav-bullet">✦</span>
+              <span>حاسبة الطلب والتوصيل</span>
+            </a>
+            <a
+              href="#story"
+              className="mobile-nav-item"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span className="mobile-nav-bullet">✦</span>
+              <span>فلسفة الدار</span>
+            </a>
+          </div>
+          <div className="mobile-nav-footer">
+            <button
+              type="button"
+              className="btn btn-primary mobile-nav-btn"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setDrawerOpen(true);
+              }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 256 256"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="32"
+                  y="72"
+                  width="192"
+                  height="144"
+                  rx="16"
+                  stroke="currentColor"
+                  strokeWidth="18"
+                />
+                <path
+                  d="M88 72V64a40 40 0 0 1 80 0v8"
+                  stroke="currentColor"
+                  strokeWidth="18"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span>فتح السلة ({totalQty})</span>
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                className="btn btn-ghost mobile-nav-btn"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAdminOpen(true);
+                }}
+              >
+                لوحة الإدارة
+              </button>
+            )}
+            <div className="mobile-nav-badge">
+              توصيل لـ 58 ولاية جزائرية • الدفع عند الاستلام
+            </div>
+          </div>
+        </nav>
       </header>
 
       <main>
