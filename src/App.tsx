@@ -977,6 +977,12 @@ export default function App() {
   return (
     <>
       <div className="grain-overlay" aria-hidden="true" />
+      <canvas
+        ref={heroCanvasRef}
+        id="hero-gl-canvas"
+        className="hero-canvas"
+        aria-hidden="true"
+      />
 
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <header className="site-header" id="site-header">
@@ -1060,13 +1066,6 @@ export default function App() {
       <main>
         {/* SECTION 1: Asymmetric Split Hero */}
         <section id="hero" className="hero">
-          <canvas
-            ref={heroCanvasRef}
-            id="hero-gl-canvas"
-            className="hero-canvas"
-            aria-hidden="true"
-          />
-
           <div className="container hero-grid">
             <div className="hero-copy">
               <span className="eyebrow-brand">CARISMA HOUSE ALGERIA</span>
