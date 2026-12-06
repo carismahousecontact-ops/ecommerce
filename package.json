@@ -1,35 +1,26 @@
 {
-  "name": "material-flask",
+  "name": "carisma-house-ecommerce",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
-    "vite": "vite",
-    "start": "node server.ts",
-    "build": "vite build",
-    "lint": "tsc --noEmit"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@firebase/eslint-plugin-security-rules": "^0.0.2",
-    "@google/genai": "^3.6.1",
-    "@types/express": "^5.0.6",
-    "@vitejs/plugin-react": "^6.1.1",
-    "eslint": "^10.15.0",
-    "express": "^5.3.0",
-    "firebase": "^13.3.0",
-    "firebase-admin": "^14.5.1",
-    "gsap": "^3.12.7",
-    "lenis": "^1.1.20",
-    "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "tsx": "^4.23.15",
-    "vite": "^8.3.0"
+    "firebase": "^11.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0",
+    "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "@vitejs/plugin-react": "^6.1.2",
+    "oxlint": "^1.90.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6"
   }
 }
