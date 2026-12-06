@@ -28,7 +28,7 @@ import {
   WilayaShipping,
 } from '../types/ontology';
 
-export const ADMIN_EMAIL = 'syslogos360@gmail.com';
+export const ADMIN_EMAIL = 'carismahouse.contact@gmail.com';
 
 export interface PersistedBagItem {
   id: string;

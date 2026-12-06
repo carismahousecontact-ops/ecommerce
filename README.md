@@ -52,7 +52,7 @@ npm run build
 ### 3. الضبط والنشر على Vercel
 المشروع مهيّأ للنشر المباشر على **Vercel** عبر [`vercel.json`](vercel.json) (`framework: "vite"`, `outputDirectory: "dist"`).
 
-1. اربط المستودع `syslogos360-collab/carisma-house` في لوحة تحكم Vercel.
+1. اربط المستودع `carismahousecontact-ops/ecommerce` في لوحة تحكم Vercel.
 2. انتقل إلى **Project Settings → Environment Variables**.
 3. أضف جميع متغيرات `VITE_FIREBASE_*` المطلوبة لكل بيئة (`Production` / `Preview` / `Development`).
 4. تأكد من أن أمر البناء هو `npm run build` ومجلد الإخراج هو `dist`.

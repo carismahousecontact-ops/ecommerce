@@ -9,7 +9,9 @@ import { GoogleGenAI, Type } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ADMIN_EMAIL = 'syslogos360@gmail.com';
+const ADMIN_EMAIL =
+  process.env.ADMIN_EMAIL?.trim().toLowerCase() ||
+  'carismahouse.contact@gmail.com';
 const PORT = Number(process.env.PORT) || 3000;
 
 interface FirebaseAppletConfig {
